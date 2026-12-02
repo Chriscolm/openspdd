@@ -66,7 +66,7 @@ This console application intentionally has **no** Controller/Service/Repository 
 
 1. Input Layer: `Console.ReadLine()` call at the top of each loop iteration.
 2. Parsing/Dispatch Layer: `ParseCommand` converts raw input into a `CalculationCommand`; `Calculate` converts a `CalculationCommand` into a `double` result.
-3. Output Layer: a single `Console.WriteLine($"The result is {result}")` call per successful iteration.
+3. Output Layer: a single `Console.WriteLine` call per successful iteration, formatting the result with `CultureInfo.InvariantCulture` so output is identical regardless of the host machine's locale.
 
 ## Operations
 
@@ -91,8 +91,8 @@ This console application intentionally has **no** Controller/Service/Repository 
 2. Core Method Logic:
    - Split `input` on whitespace into tokens.
    - Map the first token to an `Operation` using a switch expression: `"add"` or `"a"` → `Operation.Add`; `"subtract"` or `"s"` → `Operation.Subtract`; `"multiply"` or `"m"` → `Operation.Multiply`; `"divide"` or `"d"` → `Operation.Divide`.
-   - Parse the second token as `double` → `Operand1`.
-   - Parse the third token as `double` → `Operand2`.
+   - Parse the second token as `double` using `CultureInfo.InvariantCulture` → `Operand1`.
+   - Parse the third token as `double` using `CultureInfo.InvariantCulture` → `Operand2`.
    - Construct and return a `CalculationCommand` from the resolved operation and the two parsed operands.
 3. Input Validation: intentionally none. This story's scope assumes well-formed input only; no guard clauses, no try/catch, no fallback behavior for unrecognized operators or non-numeric tokens.
 4. Note for future stories: this function is kept as a single, clearly separated parsing step specifically so a later input-validation story can insert checks here without restructuring the rest of the program.
@@ -115,7 +115,7 @@ This console application intentionally has **no** Controller/Service/Repository 
    - Loop indefinitely:
      - Read a line via `Console.ReadLine()`.
      - If the trimmed input equals `"q"` or `"quit"` (exact, case-sensitive match), exit the loop and end the program.
-     - Otherwise, call `ParseCommand(input)`, then `Calculate(command)`, then print `Console.WriteLine($"The result is {result}")`.
+     - Otherwise, call `ParseCommand(input)`, then `Calculate(command)`, then print `Console.WriteLine($"The result is {result.ToString(CultureInfo.InvariantCulture)}")`.
      - Continue looping after every successful calculation.
 3. Constraints: no output is printed other than the result line (and nothing at all on exit) — the requirement specifies no prompt text.
 
@@ -124,7 +124,7 @@ This console application intentionally has **no** Controller/Service/Repository 
 1. Language Style: use C# top-level statements in `Program.cs`, consistent with the existing project template; prefer switch expressions over if/else chains for operator and operation dispatch, consistent with idiomatic modern C#.
 2. Naming: PascalCase for types and methods/local functions (`Operation`, `CalculationCommand`, `ParseCommand`, `Calculate`); camelCase for local variables and parameters.
 3. Numeric Handling: operands and the computed result are `double` throughout the implementation — never `int` or `decimal` — so that non-exact division renders correctly.
-4. Output Formatting: interpolate the result directly into the fixed string `"The result is {result}"` using the default `double` string conversion; do not introduce custom rounding or number formatting unless a future story requires it.
+4. Output Formatting: interpolate the result into the fixed string `"The result is {value}"`, formatting the `double` with `CultureInfo.InvariantCulture` so the decimal separator is always `.` regardless of the host machine's locale (default `double.ToString()` is culture-dependent and would otherwise render e.g. `3,5` on non-US locales); do not introduce rounding or any other formatting beyond this.
 5. Scope Discipline: do not add input validation, guard clauses, try/catch blocks, or division-by-zero special-casing in this story's code. Keep `ParseCommand` and `Calculate` as clearly separate, single-purpose steps so that future stories can extend each independently without restructuring this implementation.
 6. No Framework Infrastructure: do not introduce ASP.NET-style controllers, services, dependency injection containers, or a global exception handler — none of this is proportionate to a single-file console utility with four fixed operations.
 7. Documentation: no XML doc comments or other documentation are required for this story's small set of local functions; names should be self-explanatory.
